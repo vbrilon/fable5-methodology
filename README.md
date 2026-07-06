@@ -1,22 +1,26 @@
 # fable5-methodology
 
-A transferable, **self-enforcing** software-engineering methodology for AI coding agents.
+A transferable, **self-enforcing** software-engineering methodology for AI coding agents —
+**written by [Claude Fable 5](#origin--extracted-from-fable-5) to make a less advanced model work more like it.**
 
-It answers one question: *when a capable model writes down how it actually works, can a less
-capable successor — or the same model after a context reset, with no goodwill assumed — follow
-it and produce the same quality?* The answer this repo bets on is: **only if the rules are
-enforced, not just written.** So the methodology ships in four layers — prose you read, skills
-that load on demand, subagents with strict contracts, and hooks that block at lifecycle events —
-arranged so that the parts a script can enforce are enforced by a script, and only genuine
-judgement is left to prose.
+It began as a single directive to Fable 5: *document your complete working methodology so a less
+capable model can execute it cold.* The result is an attempt to extract the concrete procedures,
+decision rules, reasoning strategies, and quality standards an advanced model actually uses — and
+hand them to a weaker successor (or to the same model after a context reset, with no goodwill
+assumed).
 
-Everything here is written as **executable instruction** — imperative, concrete, with decision
-rules ("if X, do Y"), worked examples, and a "done when" criterion — not abstract advice.
+The central bet is that **writing the methodology down is not enough, because written rules
+decay.** So it ships in four layers — prose you read, skills that load on demand, subagents with
+strict contracts, and hooks that block at lifecycle events — arranged so that the parts a script
+can enforce are enforced by a script, and only genuine judgement is left to prose. Everything is
+written as **executable instruction** — imperative, concrete, with decision rules ("if X, do Y"),
+worked examples, and a "done when" criterion — never abstract advice.
 
 ---
 
 ## Table of contents
 
+- [Origin — extracted from Fable 5](#origin--extracted-from-fable-5)
 - [Why this exists](#why-this-exists)
 - [The core idea: four enforcement layers](#the-core-idea-four-enforcement-layers)
 - [Repository layout](#repository-layout)
@@ -33,6 +37,46 @@ rules ("if X, do Y"), worked examples, and a "done when" criterion — not abstr
 - [License](#license)
 
 ---
+
+## Origin — extracted from Fable 5
+
+This repository is the output of an unusual exercise: asking an advanced model to explain itself
+well enough to be replaced by a lesser one.
+
+**Claude Fable 5** — a model in Anthropic's Claude 5 family, positioned above the Opus tier in
+raw capability — was given a single standing directive:
+
+> Document your complete working methodology so that less capable models (e.g. Claude Opus,
+> Claude Sonnet) can follow it. Capture what you *do* — your concrete, repeatable procedures,
+> decision rules, and quality standards — as instructions another model can execute cold. Not a
+> description of what you are; every line an actionable rule, procedure, or worked example.
+
+The premise: a large part of what separates a strong model from a weaker one on real engineering
+work is not raw horsepower but **method** — the discipline of comprehending a request before
+acting, planning before coding, reproducing a bug before fixing it, verifying before claiming
+done, distinguishing what you know from what you're guessing, and reasoning in explicit steps
+instead of one intuitive leap. Method is teachable in a way raw capability is not. So Fable 5
+introspected on its own process and wrote it down — the playbook, the skills, the reasoning
+protocols, the anti-patterns — as procedures a weaker model can run verbatim.
+
+**Then it went one step further.** A weaker model handed a rulebook will forget the rules, skip
+the tedious steps, and confidently assert success it never verified — the very failures the
+rulebook warns against. So Fable 5 also built the machinery to *hold a successor to the method*:
+deterministic hooks that block a destructive command or an unverified "done", subagents that
+independently verify and adversarially review, and evals that catch the drift. The rulebook tells
+the successor how to think like Fable 5; the machinery makes sure it actually does.
+
+**What it does not claim.** Some of what makes an advanced model advanced does not survive being
+written down — raw single-pass reasoning depth, coherence across a very long task, and the
+sub-verbal sense that "this fix works but something is off." The methodology is candid about this
+(see [`PLAYBOOK.md`](PLAYBOOK.md) §12, *Non-transferable limits*) and, rather than pretend
+otherwise, pairs each limit with a **compensating behavior a weaker model can execute**:
+externalize reasoning to disk instead of holding it in your head, work in smaller checkpointed
+chunks, re-read the request at every boundary, run the edge-case checklist literally, and lean on
+mechanical tripwires (the 3-strike rule, the two-workaround rule) where an advanced model's
+intuition would otherwise fire. The bet of this repository is that **method plus enforcement
+recovers a large share of the gap** — that a lesser model, run through this scaffolding, produces
+work markedly closer to Fable 5's than the same model running free.
 
 ## Why this exists
 
