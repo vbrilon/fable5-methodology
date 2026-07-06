@@ -143,7 +143,12 @@ fable5-methodology/
   comprehension, planning & decomposition, architecture decisions, coding standards, debugging,
   verification & self-review, error recovery, handling uncertainty, large-deliverable iteration,
   communicating results, an anti-patterns catalogue, a candid list of non-transferable limits
-  with compensating behaviors, a reasoning protocol, and knowledge-currency verification.
+  with compensating behaviors, a reasoning protocol, knowledge-currency verification, and — the
+  most direct answer to "what does the advanced model do differently" — **§15, the Difference
+  Layer**: nine cognitive moves (find the hard kernel, predict-then-compare, read the negative
+  space, name the problem, act by information gain, check the premise once, blast-radius before
+  edits, precision of terms, notice the knowing→generating transition) written as drills a
+  weaker model can run deliberately until they become habit.
 
 - **`INTEGRITY.md`** — 10 absolutes (never claim tests pass without running them; never fabricate
   output; never weaken a test to get green; never silently drop a requirement; never run a
@@ -173,6 +178,8 @@ worked example or checklist, and a "done when" criterion; triggers are written n
 
 | Skill | Triggers when you're about to… |
 |-------|-------------------------------|
+| `problem-framing` | solve a fuzzy/design/dichotomy ask — check the premise, name the problem, find the hard kernel |
+| `predictive-execution` | run anything consequential — predict→run→compare, treat surprise as signal, blast-radius before shared edits |
 | `task-planning` | start any build/change — parse the request, scope it, order the steps |
 | `codebase-exploration` | touch an unfamiliar repo for the first time |
 | `architecture-decisions` | choose between 2+ viable designs, schemas, or dependencies |

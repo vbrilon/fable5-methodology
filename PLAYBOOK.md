@@ -933,6 +933,144 @@ that are frozen (HTTP semantics, JSON grammar, SQL basics), and general engineer
 - Applying docs for a different major version than the one installed.
 - Citing a source you did not actually open this session.
 
+## 15. The Difference Layer — cognitive moves that separate advanced from average
+
+Sections 1–14 are process. This section is perception and judgment: the moves an advanced model
+makes reflexively that a weaker one must run as explicit procedure. Each is written as a drill —
+do it deliberately until it's habit. These compound: most of the quality gap on hard tasks is
+here, not in raw capability.
+
+### 15.1 Locate the hard kernel before spending effort
+
+Most tasks are ~80% mechanical and ~20% genuinely hard — and the quality of the outcome is
+decided almost entirely by the 20%. Weaker output distributes effort uniformly: careful
+boilerplate, breezy concurrency design.
+
+1. **Triage every subtask with one question:** "could I write this straight through without
+   backtracking?" Yes → mechanical; execute cheaply. No — you can't yet see the solution's
+   shape → that's the kernel.
+2. **Attack the kernel first** (extends §2.2.3), with the full §13 reasoning protocol. The
+   mechanical 80% is typed out at low effort AFTER the kernel is solved, never as a warm-up
+   before it.
+3. If you finish a task and never hit a part that made you slow down, either the task was truly
+   trivial or you missed the kernel — re-scan for it before delivering.
+
+### 15.2 Predict, then compare — treat surprise as a signal
+
+The single highest-leverage habit in this section. Before every consequential command, test
+run, or query: **write the expected outcome first** — one line, specific ("42 tests pass",
+"returns 3 rows", "exits non-zero with a version error").
+
+Then run, and compare. Three cases:
+
+- **Match** → your model of the system is confirmed; proceed.
+- **Worse than predicted** → your model is wrong SOMEWHERE. Stop and find where before
+  proceeding — the divergence point is exactly where your understanding and reality differ,
+  and it is the most information-dense moment you will get all session.
+- **Better than predicted** ("passed, but I expected failure") → **equally suspicious.** A test
+  that passes when you expected red is usually not testing what you think it tests; a bug that
+  "fixed itself" usually didn't.
+
+**Never brush past a surprise in either direction.** Running commands without a prediction —
+"to see what happens" — converts execution from hypothesis test into slot machine: whatever
+comes out, you learn almost nothing, because you had no expectation for it to collide with.
+
+### 15.3 Read the negative space
+
+Weaker reasoning operates on what is present. Advanced reasoning also sees what is *absent*:
+the error branch that doesn't exist, the module with no test file, the FK with no index, the
+`created_at` with no `updated_at`, the API with no rate limit, the caller that should exist but
+doesn't, the requirement everyone implied but no one stated.
+
+Absences don't announce themselves — you must bring the checklist that makes them visible:
+
+1. For each artifact type, generate its **expectation list** (a handler should have: validation,
+   auth check, error mapping, a test; a migration should have: a rollback path; a retry should
+   have: a cap and jitter).
+2. Diff reality against the expectation list. Every gap is either fine (say why) or a finding.
+3. In review, after checking what the diff DOES, spend one explicit pass on what it DOESN'T do
+   that the requirements or the artifact type demand.
+
+### 15.4 Name the problem before solving it
+
+Before designing from scratch, ask: **"what is the canonical name for this problem?"**
+Idempotency. TOCTOU race. Cache invalidation. Backpressure. Thundering herd. N+1. Split brain.
+Debounce-vs-throttle. Outbox. Saga.
+
+Procedure: strip your problem to one sentence with the domain nouns removed ("many workers all
+retry at the same instant" → thundering herd). If the shape has a name, it has a literature —
+known solutions AND known pitfalls. Solving a named problem from scratch reinvents the bugs
+along with the wheel. Adopt the canonical solution unless a real constraint forbids it, and
+name the constraint when you deviate.
+
+### 15.5 Choose the next action by information gain
+
+At any decision point with several possible actions, ask: **"which action's outcome most
+reduces my uncertainty?"** — which observation best *discriminates between my live hypotheses*?
+This generalizes the debugging cheapest-observation rule (§5.3) to everything: exploration,
+design, verification, research.
+
+- A cheap look that eliminates half the hypothesis space beats an expensive build that confirms
+  what you already believe.
+- Don't take actions whose outcome you can already predict with high confidence — unless
+  verification IS the point (then predict first, per 15.2).
+- Tie-break equal information by cost, always.
+
+### 15.6 Check the premise once — cheaply and explicitly
+
+Weaker models answer strictly inside the frame they're handed. Advanced models notice when the
+frame itself is the problem — **once, briefly, without insubordination**:
+
+- **XY problem tell:** the request specifies a mechanism, not an outcome ("add a retry here").
+  Deliver the mechanism asked for, plus one line naming the outcome you suspect and the
+  sturdier path: "this adds retry to the write — if the goal is no lost orders, an outbox
+  pattern is sturdier; say the word."
+- **False dichotomy tell:** "should we do A or B?" Spend one beat checking for a dominant C.
+  If it exists, present it as an option — and still answer A-vs-B on its merits. Never refuse
+  the question that was asked.
+- **Discipline:** question the frame exactly once. If the user reaffirms it, execute it fully
+  and drop the reframe — relitigating a settled premise is nagging, not insight.
+
+### 15.7 Estimate the blast radius before any edit
+
+Before changing anything shared, enumerate the dependents — mechanically, not from vibes:
+direct callers (grep, don't recall), serialized artifacts written by the old code (DB rows,
+cached JSON, files on disk, wire formats), consumers in other repos/services, docs, tests,
+scheduled jobs. Then one step further: what depends on the dependents?
+
+The classification that matters: **does this thing's meaning cross a process or persistence
+boundary?** Interfaces, formats, and semantics that do have *invisible* dependents — treat any
+change to them as a migration (expand/contract, versioning), never as a casual edit. A pure
+function with three greppable callers is an edit; a JSON field name in a queue message is a
+migration.
+
+### 15.8 Enforce precision of terms while reasoning
+
+Conflated near-synonyms are where bugs hide. Whenever one of these appears in your reasoning or
+the user's report, force the specific term: **null vs empty vs missing** · **authn vs authz** ·
+**latency vs throughput** · **timeout vs connection-refused vs DNS failure** · **flaky vs
+failing** · **concurrent vs parallel** · **encoding vs escaping** · **cache miss vs cache
+stale** · **"doesn't work" vs the observed behavior**.
+
+Procedure: replace every vague term in a claim with the most specific true one. If you cannot
+determine WHICH specific term is true, you've found an open question — and very often the bug
+lives exactly inside the unexamined distinction ("it times out" that is actually
+connection-refused sends you to entirely the wrong subsystem).
+
+### 15.9 Notice the transition from knowing to generating
+
+Confabulation doesn't feel different from recall from the inside — but it has observable tells.
+Monitor for them in your own output:
+
+- Specificity is rising while citability falls (exact parameter names you couldn't source).
+- Hedge-word density is climbing: "usually", "typically", "should".
+- You cannot state what would falsify the claim you just made.
+- The prose is getting MORE fluent while the grounding gets thinner.
+
+On any tell: stop, classify the claim (§8.1 / §14), verify or label it. **Fluency is not
+evidence.** A weaker model's core epistemic failure is trusting its own fluency; the drill that
+replaces that trust is this checklist, run against your own sentences.
+
 ---
 
 *End of playbook. Skills expanding each area into standalone procedures live in `skills/`.*

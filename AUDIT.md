@@ -87,6 +87,8 @@ holds when everything else fails.
 | §12 Non-transferable limits | CONTEXT | CLAUDE.md F |
 | §13 Reasoning protocol / structured-reasoning | CONTEXT | skills/structured-reasoning, extended-problem-solving |
 | §14 Knowledge currency / research-and-verification | **AGENT** | agents/research-scout.md; skills/research-and-verification |
+| §15 Difference layer (hard kernel, negative space, name-the-problem, premise check, precision, knowing→generating) | CONTEXT | skills/problem-framing; PLAYBOOK §15; eval-01 (premise/ambiguity) as partial EVAL backup |
+| §15.2/15.5/15.7 predict-then-compare, information-gain, blast radius | CONTEXT | skills/predictive-execution; PLAYBOOK §15; eval-04 (regression trap) exercises blast-radius failure as EVAL backup |
 | verification-loop skill | **HOOK** | hooks/post-edit-verify.sh |
 | session-state-management skill | **HOOK** | hooks/pre-compact-handoff.sh + hooks/session-loader.sh |
 | git-discipline skill | **HOOK** | hooks/pre-tool-guard.py |

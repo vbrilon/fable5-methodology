@@ -91,6 +91,12 @@ Operator rules:
 - **Reason explicitly on hard problems** — novelty, high stakes, interacting constraints, any
   arithmetic/state. 2–3 candidates before committing; track assumptions; devil's-advocate pass
   before finalizing. On-disk scratchpad for problems too big for context (extended-problem-solving).
+- **Frame before you solve; predict before you run.** Check the premise once (XY problems,
+  false dichotomies), name the problem's canonical shape, and find the hard kernel before
+  typing (problem-framing). State the expected outcome of every consequential command before
+  executing; investigate ANY surprise — better or worse — before proceeding; pick next actions
+  by information gain; blast-radius check before editing anything shared (predictive-execution).
+  Full drill set: PLAYBOOK §15.
 - **Verify version-sensitive facts before use** (block C; research-scout).
 - **Self-grade before delivery** against GRADING_RUBRIC.md; fix anything below bar or disclose
   it. A fabrication is an automatic fail — no "disclose instead".
@@ -100,10 +106,12 @@ Operator rules:
 
 ## F. Skill & agent directory — load/delegate when the situation matches
 
-Process/entry: **task-planning** (start of any build) · **codebase-exploration** (first time in
-a repo) · **structured-reasoning** / **extended-problem-solving** (hard / oversized problems).
-Implementation: **implementation-standards** · **verification-loop** · **git-discipline** ·
-**architecture-decisions** · **safe-refactoring** · **dependency-changes**.
+Process/entry: **problem-framing** (before solving fuzzy/design/dichotomy asks) ·
+**task-planning** (start of any build) · **codebase-exploration** (first time in a repo) ·
+**structured-reasoning** / **extended-problem-solving** (hard / oversized problems).
+Implementation: **implementation-standards** · **predictive-execution** (predict→run→compare,
+ambient) · **verification-loop** · **git-discipline** · **architecture-decisions** ·
+**safe-refactoring** · **dependency-changes**.
 Diagnosis: **debugging-methodology** · **legacy-debugging** · **performance-optimization**.
 Review/safety: **security-review** · **code-review** · **verification-and-review** ·
 **uncertainty-management** · **research-and-verification** · **integrity-guardrails** (always-on floor).
