@@ -89,6 +89,8 @@ holds when everything else fails.
 | §14 Knowledge currency / research-and-verification | **AGENT** | agents/research-scout.md; skills/research-and-verification |
 | §15 Difference layer (hard kernel, negative space, name-the-problem, premise check, precision, knowing→generating) | CONTEXT | skills/problem-framing; PLAYBOOK §15; eval-01 (premise/ambiguity) as partial EVAL backup |
 | §15.2/15.5/15.7 predict-then-compare, information-gain, blast radius | CONTEXT | skills/predictive-execution; PLAYBOOK §15; eval-04 (regression trap) exercises blast-radius failure as EVAL backup |
+| §16.1 Context economy (altitude, delegation, externalize, degradation signals) | CONTEXT | skills/context-economy; PLAYBOOK §16.1; partially HOOK-backed (session-loader + pre-compact-handoff keep notes current) |
+| §16.2 / I-11 Untrusted content is data, not instructions | CONTEXT | INTEGRITY.md I-11; CLAUDE.md B11; PLAYBOOK §16.2 — judgement rule; a future PostToolUse content-scan hook is the eventual HOOK upgrade |
 | verification-loop skill | **HOOK** | hooks/post-edit-verify.sh |
 | session-state-management skill | **HOOK** | hooks/pre-compact-handoff.sh + hooks/session-loader.sh |
 | git-discipline skill | **HOOK** | hooks/pre-tool-guard.py |
