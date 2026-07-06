@@ -34,9 +34,12 @@ if tool in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
     kind = "edit"
 elif tool == "Bash":
     c = str(ti.get("command", ""))
-    if any(k in c for k in ("test", "pytest", "cargo test", "jest", "vitest", "go test",
-                            "build", "cargo build", "tsc", "npm run", "pnpm", "make",
-                            "lint", "ruff", "clippy", "eslint", "mypy", "pyright")):
+    if any(k in c for k in ("test", "pytest", "cargo test", "cargo check", "jest", "vitest",
+                            "go test", "go vet", "build", "cargo build", "tsc", "npm run",
+                            "pnpm", "make", "lint", "ruff", "clippy", "eslint", "mypy",
+                            "pyright", "shellcheck", "bash -n", "sh -n", "json.tool",
+                            "py_compile", "node --check", "--check", "--dry-run",
+                            "verify", "validate")):
         kind = "verify"
 
 # Short outcome from the response text if present.
