@@ -125,6 +125,7 @@ fable5-methodology/
 ├── TASK_BRIEFING_TEMPLATE.md  ← for humans: how to brief a weaker model to pre-empt its failures
 ├── MEMORY.md                  ← operational patch-log: recurring failure → the file that fixed it
 ├── install.sh                 ← tested installer (install / --check / --uninstall / --project)
+├── .claude-plugin/            ← plugin.json + marketplace.json (install as a Claude Code plugin)
 ├── skills/                    ← 26 on-demand procedures (one folder each, SKILL.md)
 ├── agents/                    ← 4 subagents with strict contracts
 ├── hooks/                     ← 6 deterministic lifecycle scripts + a settings snippet
@@ -245,7 +246,9 @@ can never brick a session — on any internal error they exit 0 (allow).
 | `pre-compact-handoff.sh` | PreCompact | Snapshots task/plan/next-step into `WORKING_NOTES.md` so the session survives compaction |
 | `session-loader.sh` | SessionStart | Injects git status, working notes, and recent memory so every session starts oriented |
 
-`settings-hooks.json` is a ready-to-merge registration snippet. See installation below.
+`hooks.json` registers all of these for the plugin install (auto-loaded when the plugin is
+enabled), with `inject-directives.sh` loading the master directives each session in place of an
+`@import`. `settings-hooks.json` is the equivalent ready-to-merge snippet for the script install.
 
 ## Evals (`evals/`)
 
@@ -283,7 +286,37 @@ collisions (`code-review`, `security-review`, `verification-loop`, and the `code
 collide with bundled/common names and would otherwise shadow or overwrite yours). So the
 installer is the recommended path.
 
-### Quick start (recommended)
+### Install as a plugin (recommended)
+
+The repo is a Claude Code **plugin + marketplace**, which is the cleanest install: one command,
+no config edits, and the whole methodology **toggles on/off as a unit** (skills, agents, hooks,
+and the session-injected directives together).
+
+```bash
+claude plugin marketplace add UnpaidAttention/fable5-methodology
+claude plugin install fable5-methodology@fable5-methodology
+# then restart Claude Code
+```
+
+Or from inside a session: `/plugin marketplace add UnpaidAttention/fable5-methodology`, then
+install it from the `/plugin` menu.
+
+Toggle or remove at any time:
+
+```bash
+claude plugin disable fable5-methodology   # everything off in one step
+claude plugin enable  fable5-methodology   # back on
+claude plugin uninstall fable5-methodology # gone
+```
+
+Plugin form has two structural advantages over the script install: skills/agents are
+**namespaced** (`fable5-methodology:code-review`), so they can never collide with or shadow
+your own or the bundled ones — no `fable5-` prefixing needed; and the directives load via the
+plugin's own SessionStart hook (`hooks/inject-directives.sh`) instead of an `@import` edit to
+your `CLAUDE.md`, so disabling the plugin cleanly disables them too. Inspect what it adds and
+its projected token cost with `claude plugin details fable5-methodology`.
+
+### Script install (alternative, no plugin system)
 
 ```bash
 git clone https://github.com/UnpaidAttention/fable5-methodology.git
@@ -297,6 +330,9 @@ at startup — and verify:
 ```bash
 ./install.sh --check    # confirms skills, agents, hooks, @import, and settings are all in place
 ```
+
+> Use one mechanism or the other, not both — a plugin install plus a script install would run
+> every hook twice and list every skill twice.
 
 ### What the installer does (and why it's safe)
 
