@@ -124,6 +124,7 @@ fable5-methodology/
 ├── GRADING_RUBRIC.md          ← the self-grade run before delivering any work
 ├── TASK_BRIEFING_TEMPLATE.md  ← for humans: how to brief a weaker model to pre-empt its failures
 ├── MEMORY.md                  ← operational patch-log: recurring failure → the file that fixed it
+├── install.sh                 ← tested installer (install / --check / --uninstall / --project)
 ├── skills/                    ← 26 on-demand procedures (one folder each, SKILL.md)
 ├── agents/                    ← 4 subagents with strict contracts
 ├── hooks/                     ← 6 deterministic lifecycle scripts + a settings snippet
@@ -275,34 +276,74 @@ corrections. Load the one matching the code you're touching: `rust`, `typescript
 ## How to install it into Claude Code
 
 The collection maps onto [Claude Code](https://docs.claude.com/en/docs/claude-code)'s extension
-points. All paths are the documented user-level locations.
+points: `~/.claude/skills/`, `~/.claude/agents/`, `~/.claude/hooks/` + `settings.json`, and a
+`CLAUDE.md` `@import`. Two of those steps have footguns a script handles for you — the
+`settings.json` hook-merge (must be **additive**, never clobbering your existing hooks) and name
+collisions (`code-review`, `security-review`, `verification-loop`, and the `code-reviewer` agent
+collide with bundled/common names and would otherwise shadow or overwrite yours). So the
+installer is the recommended path.
 
-1. **Skills** → copy each `skills/<name>/` to `~/.claude/skills/<name>/`. They load on demand.
-   > If a skill name collides with an existing/bundled one (e.g. `code-review`), install it
-   > under a prefixed name so you don't shadow the original.
+### Quick start (recommended)
 
-2. **Agents** → copy each `agents/<name>.md` to `~/.claude/agents/`. They auto-delegate based on
-   their `description`. (Prefix any name that collides with an agent you already have.)
+```bash
+git clone https://github.com/UnpaidAttention/fable5-methodology.git
+cd fable5-methodology
+./install.sh            # user-level: installs for all your projects (~/.claude)
+```
 
-3. **Hooks** → copy `hooks/*.{sh,py}` to `~/.claude/hooks/`, make them executable
-   (`chmod +x`), then merge the `hooks` object from `hooks/settings-hooks.json` into your
-   `~/.claude/settings.json`. The snippet is **additive** — merge into the arrays, don't
-   overwrite existing hooks. Adjust the paths if you install elsewhere.
+Then **restart Claude Code** — hooks and a newly-created top-level skills directory are picked up
+at startup — and verify:
 
-4. **Directives** → add one import line to your `~/.claude/CLAUDE.md` so the control file loads
-   every session:
-   ```
-   @~/.claude/fable5-methodology/CLAUDE.md
-   ```
-   (Keep a copy of the repo at `~/.claude/fable5-methodology/` as the import target.)
+```bash
+./install.sh --check    # confirms skills, agents, hooks, @import, and settings are all in place
+```
 
-Everything is reversible: delete the import line to deactivate the directives, restore your
-settings backup to remove the hooks, delete the skill/agent files to remove those.
+### What the installer does (and why it's safe)
+
+- **Backs up** `settings.json` and `CLAUDE.md` (timestamped, in `~/.claude/backups/`) before any edit.
+- **Skills** → `~/.claude/skills/` (load on demand). A name that collides with a bundled/existing
+  skill installs **prefixed** `fable5-<name>` — it never shadows or overwrites yours.
+- **Agents** → `~/.claude/agents/` (same collision-prefixing; your own same-named agents untouched).
+- **Hooks** → `~/.claude/hooks/`, made executable, and registered in `settings.json` by an
+  **additive, idempotent** merge — your existing hooks are preserved; re-running never duplicates.
+- **Directives** → copies the collection to `~/.claude/fable5-methodology/` and adds one `@import`
+  line to `~/.claude/CLAUDE.md`.
+- Writes an **install manifest** so uninstall is exact.
+
+The installer is idempotent (safe to re-run) and its behaviour is covered by a test matrix
+(fresh install, install over existing config with collisions, idempotency, uninstall, and
+project scope).
+
+### Other scopes and lifecycle
+
+```bash
+./install.sh --project /path/to/repo   # install into ONE project's .claude/ (hooks use ${CLAUDE_PROJECT_DIR})
+./install.sh --check                   # verify an existing install, change nothing
+./install.sh --uninstall               # reverse it: remove files, de-register hooks, strip the @import
+```
+
+Everything is reversible: `--uninstall` reverses the install from the manifest, and your
+pre-install `settings.json` / `CLAUDE.md` backups remain in `~/.claude/backups/`.
+
+### Manual install (if you prefer not to run the script)
+
+1. **Skills** → copy each `skills/<name>/` to `~/.claude/skills/<name>/`; prefix any that collide
+   with a bundled/existing skill (`code-review`, `security-review`, `verification-loop`).
+2. **Agents** → copy each `agents/<name>.md` to `~/.claude/agents/`; prefix `code-reviewer` (and
+   any name you already use).
+3. **Hooks** → copy `hooks/*.{sh,py}` to `~/.claude/hooks/`, `chmod +x`, then merge the `hooks`
+   object from `hooks/settings-hooks.json` into `~/.claude/settings.json` — **additively**, using
+   absolute paths to `~/.claude/hooks/`. (The `${CLAUDE_PROJECT_DIR}` placeholder in the snippet is
+   for project-scope installs; for a user-level install, substitute the real path.)
+4. **Directives** → copy the repo to `~/.claude/fable5-methodology/` and add
+   `@~/.claude/fable5-methodology/CLAUDE.md` to `~/.claude/CLAUDE.md`.
+
+Then restart Claude Code.
 
 > The concepts (four enforcement layers, the Prime Directives, the skills as procedures) are
-> tool-agnostic. The `hooks/` and `settings-hooks.json` are Claude Code-specific; on another
-> harness, keep the documents and skills and re-implement the hooks against that harness's
-> lifecycle events.
+> tool-agnostic. The `install.sh`, `hooks/`, and `settings-hooks.json` are Claude Code-specific;
+> on another harness, keep the documents and skills and re-implement the hooks against that
+> harness's lifecycle events.
 
 ## How the pieces work together in a real task
 
