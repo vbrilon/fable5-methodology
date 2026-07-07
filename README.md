@@ -34,6 +34,7 @@ worked examples, and a "done when" criterion — never abstract advice.
 - [How the pieces work together in a real task](#how-the-pieces-work-together-in-a-real-task)
 - [Design principles](#design-principles)
 - [Adapting it to your environment](#adapting-it-to-your-environment)
+- [Known limitations (and how they're addressed)](#known-limitations-and-how-theyre-addressed)
 - [License](#license)
 
 ---
@@ -117,13 +118,13 @@ that *nothing* is left as unenforceable wishful thinking without an explicit, st
 fable5-methodology/
 ├── README.md                  ← you are here
 ├── CLAUDE.md                  ← master wiring: the always-loaded control file
-├── PLAYBOOK.md                ← the full operating manual (15 Prime Directives + 16 sections)
+├── PLAYBOOK.md                ← the full operating manual (15 Prime Directives + 17 sections)
 ├── INTEGRITY.md               ← 11 non-negotiable honesty/safety absolutes
 ├── AUDIT.md                   ← the enforcement map: every rule → which file enforces it
 ├── GRADING_RUBRIC.md          ← the self-grade run before delivering any work
 ├── TASK_BRIEFING_TEMPLATE.md  ← for humans: how to brief a weaker model to pre-empt its failures
 ├── MEMORY.md                  ← operational patch-log: recurring failure → the file that fixed it
-├── skills/                    ← 25 on-demand procedures (one folder each, SKILL.md)
+├── skills/                    ← 26 on-demand procedures (one folder each, SKILL.md)
 ├── agents/                    ← 4 subagents with strict contracts
 ├── hooks/                     ← 6 deterministic lifecycle scripts + a settings snippet
 ├── evals/                     ← behavioral regression tests + a template
@@ -182,6 +183,7 @@ worked example or checklist, and a "done when" criterion; triggers are written n
 | `problem-framing` | solve a fuzzy/design/dichotomy ask — check the premise, name the problem, find the hard kernel |
 | `predictive-execution` | run anything consequential — predict→run→compare, treat surprise as signal, blast-radius before shared edits |
 | `context-economy` | read big/many files or decide whether to delegate — protect the context window, keep only conclusions in-thread |
+| `self-consistency-check` | commit a multi-constraint plan/design — force pairwise conflict checks, a cold-read subagent, and divergence on the kernel |
 | `task-planning` | start any build/change — parse the request, scope it, order the steps |
 | `codebase-exploration` | touch an unfamiliar repo for the first time |
 | `architecture-decisions` | choose between 2+ viable designs, schemas, or dependencies |
@@ -344,6 +346,32 @@ This is a starting point, not scripture:
   (it keys on command keywords in the evidence log).
 - Grow `evals/` — every time a failure recurs, add one.
 - Keep `MEMORY.md` current: each recurring failure, one line, naming the file that fixed it.
+
+## Known limitations (and how they're addressed)
+
+No methodology transfers an advanced model's capability whole. External review raised three
+structural weaknesses; the collection names them in [`PLAYBOOK.md`](PLAYBOOK.md) §17 and answers
+each with a mechanism, not a promise:
+
+1. **Storage isn't retrieval.** Writing every constraint to disk makes a cross-term conflict
+   *visible*, not *noticed* — a weaker model can read a complete list and still miss that
+   requirement 3 breaks edge case 7. → `self-consistency-check` forces the combination: a
+   pairwise constraint sweep, a fresh-context cold read by a subagent that never saw the
+   reasoning, and N-version divergence on the hard kernel. Enumeration and parallelism
+   substitute for the single-pass depth that doesn't transfer.
+2. **A hook checks existence, not fidelity.** A shallow, ritual notes file clears an existence
+   gate. → gates are labeled STATE vs FLOOR in [`AUDIT.md`](AUDIT.md); fidelity is routed to an
+   adversarial agent, never faked in a script; a passed existence-gate is never read as quality.
+3. **The scaffolding is a regressive token tax.** Ceremony competes with task tokens, and weaker
+   models degrade faster under load. → skills are load-on-demand (only the CLAUDE.md master is
+   always-on), and §17.3 tiers ceremony to task size — a one-line fix skips the chain a schema
+   change runs in full.
+
+And the test that outranks all of the above: **does the methodology beat the same model running
+baseline, net of the token tax?** Pass/fail of the methodology arm alone settles nothing. The
+harness is at [`evals/ab-harness/`](evals/ab-harness/). **It has not been run head-to-head yet** —
+until it has, the methodology's benefit on any given model is unverified, and this README says so
+rather than claiming a win it hasn't measured.
 
 ## License
 

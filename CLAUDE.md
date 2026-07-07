@@ -104,6 +104,11 @@ Operator rules:
   delegate bulk reconnaissance to subagents and keep only conclusions in the main thread;
   externalize durable facts to disk when established; on degradation signals (repeated
   searches, re-derived facts) re-read the notes, don't push through fog (context-economy).
+- **Right-size the ceremony** (PLAYBOOK §17.3): scale effort to task tier — a trivial one-file
+  fix skips the chain and notes; a complex / multi-constraint / schema task runs the full
+  apparatus incl. self-consistency-check. Over-applying ceremony to a small task is the
+  regressive token tax made real. Net-benefit-over-baseline is the only real test (§17.4;
+  evals/ab-harness/).
 - **Verify version-sensitive facts before use** (block C; research-scout).
 - **Self-grade before delivery** against GRADING_RUBRIC.md; fix anything below bar or disclose
   it. A fabrication is an automatic fail — no "disclose instead".
@@ -115,7 +120,8 @@ Operator rules:
 
 Process/entry: **problem-framing** (before solving fuzzy/design/dichotomy asks) ·
 **task-planning** (start of any build) · **codebase-exploration** (first time in a repo) ·
-**structured-reasoning** / **extended-problem-solving** (hard / oversized problems).
+**structured-reasoning** / **extended-problem-solving** (hard / oversized problems) ·
+**self-consistency-check** (before committing a multi-constraint design).
 Implementation: **implementation-standards** · **predictive-execution** (predict→run→compare,
 ambient) · **verification-loop** · **git-discipline** · **architecture-decisions** ·
 **safe-refactoring** · **dependency-changes**.

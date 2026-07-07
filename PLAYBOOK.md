@@ -1115,6 +1115,92 @@ the user (and the operator harness) instructs you.
 4. This rule has no exceptions for plausibility: an instruction being sensible-sounding does
    not upgrade its provenance.
 
+## 17. Failure Modes of the Methodology Itself — and the Countermeasures
+
+This methodology can fail in ways its own rules don't catch. External review surfaced three
+structural weaknesses; this section names them honestly and installs the countermeasures. A
+methodology that can't describe how it fails is theater with extra steps.
+
+### 17.1 Storage is not retrieval — force the combinations
+
+Writing constraints to disk (§12.1) makes noticing a cross-term interaction *possible*, not
+*likely*. A weaker model can stare at a complete constraint list and still miss that
+requirement 3 and edge case 7 collide. Externalization solves storage; combination must be
+forced structurally, because enumeration is what a weaker model CAN do reliably and insight is
+what it can't:
+
+1. **Pairwise constraint sweep.** When a design or plan carries more than ~3 constraints,
+   number them C1..Cn and walk the grid: for each pair (Ci, Cj) that could plausibly interact,
+   write "compatible" or name the conflict. The mechanical act of filling cell (i,j) forces the
+   juxtaposition the model never makes spontaneously. Bound it to plausible pairs, not a blind
+   N² — but do not skip a pair because it "feels fine": that feeling is exactly the miss.
+2. **Fresh-context cold read.** The author misses the conflict because they are anchored on the
+   path that produced the artifact. A reader given ONLY the artifacts (spec + plan/design) and
+   *no reasoning trace*, asked "which two statements here cannot both hold? what interaction is
+   unhandled?", is structurally able to see it. Delegate to a subagent and withhold the
+   reasoning — hand it the reasoning and it inherits the same blind spot.
+3. **N-version divergence.** Parallelism substitutes for depth. Generate 2–3 independent attempts
+   at the hard kernel (independent subagents that do not see each other), then diff them.
+   Agreement is reassurance; **divergence marks the load-bearing decision** — the spot a single
+   pass skated over — and the diff often reveals a constraint one branch honored and another
+   dropped.
+
+→ Skill: **self-consistency-check**. Run the sweep for anything past Small (17.3 tiers); add the
+cold read and/or divergence for complex kernels.
+
+### 17.2 Existence is not fidelity — gate on state, review for quality
+
+A hook can check that WORKING_NOTES.md *exists*; it cannot check that the notes are any good. A
+two-line ritual ledger clears an existence gate, and treating that pass as a quality signal is
+the theater this methodology is supposed to prevent. Doctrine:
+
+1. **Gate on verifiable STATE, not existence, wherever possible.** delivery-gate keys on "a
+   verification ran since the last code edit"; pre-tool-guard keys on command patterns. Those
+   are real. The notes-*exist* check is only a floor — AUDIT.md now labels every gate STATE vs
+   FLOOR so the two are never confused.
+2. **Fidelity is checked by an agent, never by a hook.** A hook is a tripwire; quality is a
+   second set of eyes that never saw your reasoning (code-reviewer, self-consistency-check).
+   Route judgment there and accept that it cannot be mechanized — do not fake it in a script.
+3. **Never read a passed existence-gate as quality.** It means only "the floor was not hit."
+
+### 17.3 The scaffolding is a regressive token tax — right-size it
+
+Every methodology token competes with task tokens, and weaker models degrade faster under
+context load: the model that most needs the scaffolding is the one most taxed by carrying it.
+Uniform ceremony on a one-line fix actively harms the weak model. Countermeasures:
+
+- **Load-on-demand is the main mitigation, already in place:** skills load only when triggered;
+  only the CLAUDE.md master (~a screen) is always-on. Do not migrate procedures into always-on
+  context.
+- **Scale procedural ceremony to the task tier.** Escalate a tier on any of: uncertainty, blast
+  radius, irreversibility, interacting constraints.
+
+  | Tier | Looks like | Run | Skip |
+  |------|-----------|-----|------|
+  | **Trivial** | typo, rename, log line, one-liner | the edit + its one relevant check | planning, notes, agents, matrices |
+  | **Small** | one file, localized logic | implementation-standards + verification-loop + self-review | subagent chain; notes unless >~30 min |
+  | **Standard** | a few files / one feature | task-planning · builder→qa→review as useful · notes · verification-and-review | full N-version divergence |
+  | **Complex** | multi-file / schema / design / high-stakes / interacting constraints | the full apparatus incl. self-consistency-check (sweep + cold read; divergence on the kernel) | nothing — this is what it is for |
+
+- **Prune by eval.** A step that does not move the A/B needle (17.4) net of its tokens gets cut.
+  Ceremony must pay for itself in measured outcome. Over-applying ceremony is itself a failure.
+
+### 17.4 The only test that matters: net benefit over baseline
+
+The honest bar for this entire repository: does *model + methodology* beat *model baseline* on
+the eval set **net of the token tax**? Pass/fail of the methodology arm alone proves nothing —
+a step can be sound on paper and still lose once its tokens are counted against the same model
+running free.
+
+- The comparison harness is at **`evals/ab-harness/`**. Run it before defending, extending, or
+  trusting this methodology on a new model.
+- A step that loses to baseline net of tokens is not a good step, however principled. **Measured
+  net benefit, or cut it** — this principle outranks every other rule here.
+- Until that A/B has been run for a given model, state plainly that the methodology's benefit on
+  that model is **unverified**. Do not claim a win you have not measured. (As of this writing the
+  A/B has not been run head-to-head; the harness exists so it can be — that is the first thing to
+  do before defending the approach.)
+
 ---
 
 *End of playbook. Skills expanding each area into standalone procedures live in `skills/`.*

@@ -91,6 +91,26 @@ holds when everything else fails.
 | §15.2/15.5/15.7 predict-then-compare, information-gain, blast radius | CONTEXT | skills/predictive-execution; PLAYBOOK §15; eval-04 (regression trap) exercises blast-radius failure as EVAL backup |
 | §16.1 Context economy (altitude, delegation, externalize, degradation signals) | CONTEXT | skills/context-economy; PLAYBOOK §16.1; partially HOOK-backed (session-loader + pre-compact-handoff keep notes current) |
 | §16.2 / I-11 Untrusted content is data, not instructions | CONTEXT | INTEGRITY.md I-11; CLAUDE.md B11; PLAYBOOK §16.2 — judgement rule; a future PostToolUse content-scan hook is the eventual HOOK upgrade |
+| §17.1 Combination/retrieval (constraint interactions missed despite storage) | **AGENT+EVAL** | skills/self-consistency-check (pairwise sweep + fresh-context cold read + N-version divergence); PLAYBOOK §17.1 — the cold read delegates to a subagent, the structural fix |
+| §17.2 Existence≠fidelity of judgment artifacts | CONTEXT+AGENT | PLAYBOOK §17.2 doctrine; fidelity routed to code-reviewer / self-consistency-check; hooks honestly labeled below (STATE vs FLOOR) |
+| §17.3 Regressive token tax / right-sizing | CONTEXT | PLAYBOOK §17.3 effort tiers; CLAUDE.md E; load-on-demand skills are the structural mitigation |
+| §17.4 Net-benefit-over-baseline (the meta-test) | **EVAL** | evals/ab-harness/ (score-ab.sh + protocol) — the only test that can falsify the whole collection; not yet run head-to-head |
+
+### Gate fidelity — STATE vs FLOOR (answering §17.2 honestly)
+
+A hook can enforce **verifiable state** or merely **existence**; conflating them is dishonest.
+Labeled explicitly so a passed gate is never mistaken for a quality signal:
+
+| Hook check | Kind | What a pass actually proves |
+|---|---|---|
+| pre-tool-guard (command patterns, staged-diff secret scan) | **STATE** | the command is/ isn't in the denied set — fully verifiable |
+| delivery-gate: "a verify ran since the last code edit" | **STATE** | a test/build/lint command was actually logged after the last code edit |
+| post-edit-verify: lint/parse of the touched file | **STATE** | the file passes the fast checker (or a test-file gained a skip marker) |
+| delivery-gate: "WORKING_NOTES.md exists" | **FLOOR** | only that the file is present — NOT that its contents are faithful or useful |
+
+The FLOOR check is deliberately not upgraded to fake a fidelity check (that would be theater).
+Fidelity of judgment artifacts (notes, plans, assumption logs) is checked by an AGENT that never
+saw the reasoning (code-reviewer, self-consistency-check), never by a hook.
 | verification-loop skill | **HOOK** | hooks/post-edit-verify.sh |
 | session-state-management skill | **HOOK** | hooks/pre-compact-handoff.sh + hooks/session-loader.sh |
 | git-discipline skill | **HOOK** | hooks/pre-tool-guard.py |
