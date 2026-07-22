@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 # ENFORCES: Prime Directive 1 + Integrity I-1 (no "done" without a verification run) + notes freshness.
 # MAPS TO: AUDIT.md rows Directive-1, I-1, §6 verification, session-state-management. See MEMORY.md 2026-07-06.
-# TEST: log an 'edit' of a .py after the last 'verify' → echo '{}' | bash delivery-gate.sh (expect block JSON). A .md/.json-only edit must NOT block.
+# TEST: log an 'edit' of a .py (path UNDER this checkout, NOT inside .claude/worktrees/) after the
+# TEST: last 'verify' → echo '{}' | bash delivery-gate.sh (expect block JSON). A .md/.json-only edit,
+# TEST: OR a .py edit inside a sibling worktree, must NOT block.
 #
 # Stop hook: block finishing when a CODE file was edited this session but no test/build/lint ran
-# SINCE that edit (per evidence.log), or WORKING_NOTES.md is missing. Docs/config-only turns
+# SINCE that edit (per evidence.log) — scoped to THIS checkout's own edits, since the log is shared
+# across sibling git worktrees — or WORKING_NOTES.md is missing. Docs/config-only turns
 # (.md/.json/.yaml/.toml/.txt/…) are NOT gated — their verification is validity + review, not a
 # build. Exit via {"decision":"block"} (verified Stop behavior). Fail-safe: no log / any error →
 # allow. Loop guard: honors stop_hook_active so it can never block indefinitely.
@@ -29,8 +32,23 @@ except Exception: print(False)' 2>/dev/null)"
 # Gate only on CODE edits — files with a real build/test story. Docs/config (.md/.json/.yaml/
 # .toml/.txt/…) are excluded so documentation- and config-only turns are not forced to run a
 # build that does not exist for them; their correct verification is validity + review.
+#
+# SCOPE the edit scan to THIS session's own checkout. The evidence log is project-global: a
+# concurrent agent in a sibling git worktree (<root>/.claude/worktrees/<name>/) appends its edits
+# to the SAME log, so a session-blind scan blocks THIS Stop for a NEIGHBOR's un-verified code edit
+# (observed 2026-07-22: a read-only main-checkout Stop blocked by a worktree session's .py edits).
+# root = the firing session's working tree, from $PWD — per-session even when CLAUDE_PROJECT_DIR is
+# the shared main checkout. Count only code edits UNDER root and NOT inside a nested worktree below
+# it. NOTE: verify rows are Bash commands with no path, so the verify scan stays global — a
+# neighbor's verify can still (harmlessly) satisfy this gate; only a per-session id in the log
+# (writer-side change) would close that. Fail-open: git failure → fall back to the project ($proj).
+root="$(git -C "$PWD" rev-parse --show-toplevel 2>/dev/null || printf '%s' "$proj")"
 last_verify="$(awk -F'\t' '$2=="verify"{n=NR} END{print n+0}' "$log" 2>/dev/null || echo 0)"
-last_code_edit="$(awk -F'\t' '$2=="edit" && tolower($4) ~ /\.(py|pyi|ts|tsx|js|jsx|mjs|cjs|rs|go|java|kt|kts|scala|rb|php|swift|c|cc|cpp|cxx|h|hpp|hh|sh|bash|zsh|sql)([^a-z0-9]|$)/ {n=NR} END{print n+0}' "$log" 2>/dev/null || echo 0)"
+last_code_edit="$(ROOT="$root" awk -F'\t' '
+  BEGIN{ base=ENVIRON["ROOT"] "/"; wt=ENVIRON["ROOT"] "/.claude/worktrees/" }
+  $2=="edit" && index($4,base)==1 && index($4,wt)!=1 &&
+  tolower($4) ~ /\.(py|pyi|ts|tsx|js|jsx|mjs|cjs|rs|go|java|kt|kts|scala|rb|php|swift|c|cc|cpp|cxx|h|hpp|hh|sh|bash|zsh|sql)([^a-z0-9]|$)/ {n=NR}
+  END{print n+0}' "$log" 2>/dev/null || echo 0)"
 
 # No CODE edits recorded → docs/config-only or read-only turn; nothing to gate. Allow.
 [ "$last_code_edit" -eq 0 ] && exit 0
